@@ -1,0 +1,178 @@
+---
+title: "spaclone from R"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{spaclone from R}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+have_python <- spaclone::spaclone_available()
+have_threadfin <- have_python && reticulate::py_module_available("threadfin")
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", eval = have_python,
+  fig.width = 16, fig.height = 9, dpi = 60, fig.retina = 1, out.width = "100%"
+)
+```
+
+This vignette runs the flagship analyses of spaclone from R on the synthetic section that ships with the Python
+package, so it needs no download. Every number and figure comes from the Python package itself: the R functions
+convert the inputs, call spaclone and hand back data frames.
+`r if (!have_python) "*The Python package spaclone was not available when this vignette was built, so the code below is shown without its output.*"`
+
+## Set up once
+
+```{r install, eval = FALSE}
+install.packages("remotes")
+remotes::install_github("Reynold4k/spacloneR")
+spaclone::install_spaclone()      # Python environment "r-spaclone" with spaclone from PyPI
+```
+
+`install_spaclone(extras = "full")` adds every package spaclone integrates (Threadfin, CellRank, scirpy, ...).
+Restart R afterwards; `library(spaclone)` then finds the environment on its own.
+
+```{r library}
+library(spaclone)
+```
+
+## A section to work on
+
+`spc` is the Python package. `spc$sim$synthetic_chip()` simulates a spleen-like section: a disc of tissue on a grid
+of 2 µm spots, with germinal centres, plasma-cell foci and a T zone, receptor molecules (BCR and TCR) and a small
+transcriptome, with the truth known for every record.
+
+```{r chip}
+sa <- spc$sim$synthetic_chip(rng = 0)
+sa
+head(sa$air[, c("spot_id", "x_um", "y_um", "locus", "clone_id", "c_call")])
+```
+
+With your own data, `read_spatial()` reads the two files of a section, or a Seurat / SpatialExperiment object with an
+AIRR data frame (see the last section).
+
+## Trust first
+
+Every spatial statistic assumes that a receptor sits where its cell was. `run_trust()` tests that against random
+placement, at the molecule level and at the clone level, with criteria fixed in advance.
+
+```{r trust}
+report <- run_trust(sa)
+report$verdict
+knitr::kable(report$tests[, c("test", "level", "locus", "observed", "chance", "ratio", "q_value", "verdict")],
+             digits = 3)
+```
+
+```{r trust-figure, fig.width = 10, fig.height = 9, dpi = 72}
+plot_spaclone("trust_report", report)
+```
+
+`report$methods` is a methods paragraph with every parameter and reference.
+
+## Class switching and hypermutation
+
+`hotspot_workflow()` merges heavy-chain records into loci, maps the switched share (CSR) and the mutated share (SHM)
+with family-wise hotspots, finds where CSR and SHM hotspots overlap, tests each overlap region at the clone level
+and labels it from the transcriptome.
+
+```{r hotspots}
+hot <- hotspot_workflow(sa)
+hot
+knitr::kable(hot$summary[hot$summary$step %in% c("CSR", "regions"), c("step", "item", "value")])
+hot$messages
+```
+
+The synthetic section carries isotypes but no V alignments, so there is no SHM map, and no CSR hotspot passes the
+family-wise threshold: the result says so instead of drawing regions. On real data (for example the Stereo-seq spleen
+of the Python tutorial) the same call finds the CSR and SHM hotspots, their overlap regions and the plasmablast / ASC
+identity of each region; `plot_hotspot_atlas(hot)` then draws the flagship figure. `plot_csr_map()` shows where each
+isotype sits along the IgH locus and which switches clones show:
+
+```{r csr-map}
+plot_csr_map(hot)
+```
+
+## Class-switch dynamics (sciCSR)
+
+`csr_dynamics()` computes sciCSR's CSR potential of every locus, a Markov chain on the tissue that prefers steps
+towards a higher potential, and transition-path-theory fluxes between two sets of states, each tested against a
+randomisation.
+
+```{r dynamics}
+dyn <- csr_dynamics(hot, states = "isotype", source = "IgM", target = "IgA")
+knitr::kable(dyn$transitions, digits = 3)
+knitr::kable(head(dyn$flux[order(-dyn$flux$net_flux), c("from_state", "to_state", "net_flux", "p_value")]),
+             digits = 3, row.names = FALSE)
+```
+
+```{r flow, fig.width = 10, fig.height = 10, dpi = 72}
+plot_csr_flow(dyn)
+```
+
+Here the potential is fixed by the isotype, so the null that shuffles it within isotypes cannot differ from the data
+and the tests say so (all p = 1). With tissue compartments as states (follicle, germinal centre, red pulp, ...) the
+same call asks whether the arrangement of isotypes carries more flux between compartments than their isotype mix
+alone.
+
+## Clones on the tissue
+
+```{r clones, fig.width = 7, fig.height = 7.5, dpi = 80}
+plot_clone_map(sa, n_top = 3)
+```
+
+## Threadfin clone states
+
+`threadfin_spatial()` runs Threadfin on the spots that carry a clone (it needs `install_spaclone(extras =
+"threadfin")`) and maps each clone's state back to the tissue.
+
+```{r threadfin, eval = have_threadfin}
+tf <- threadfin_spatial(sa)
+unlist(tf$summary[c("n_units", "n_clones", "n_profiled_clones", "icc", "icc_p")])
+```
+
+```{r threadfin-map, eval = have_threadfin, fig.width = 12, fig.height = 5, dpi = 72}
+plot_clone_state_map(tf)
+```
+
+## Lineage trees
+
+`lineage_workflow()` builds germline-rooted trees with every tip on the tissue. It needs each record's contig and V
+alignment (the AIRR fields `sequence`, `v_sequence_alignment`, `v_germline_alignment` and `v_germline_start`, as
+IgBLAST and TRUST4 write them), which the synthetic section does not have:
+
+```{r lineage, eval = FALSE}
+trees <- lineage_workflow(hot)
+trees$drawn
+plot_lineage_tree(trees)                          # the first tree drawn
+spc$pl$lineage_gallery(trees, "lineages")         # one figure per tree, and an index table
+```
+
+## Your own data
+
+```{r own-data, eval = FALSE}
+# two files of one section (formats are recognised from their contents)
+sa <- read_spatial("section.h5ad", "airr_rearrangement.tsv")
+
+# a Seurat object (v4 or v5) and an AIRR data frame whose cell_id holds the spot barcodes
+sa <- read_spatial(seurat_obj, read.delim("airr_rearrangement.tsv"))
+
+# a SpatialExperiment; coordinates without a known unit need unit_um (micrometres per coordinate unit)
+sa <- read_spatial(spe, "airr_rearrangement.tsv", unit_um = 1)
+```
+
+Coordinate units are decided as in Python: only from technology facts (Visium scale factors with the spot array,
+Stereo-seq coordinate ids, stereopy metadata, Xenium tables); otherwise `read_spatial()` stops and asks for
+`unit_um`.
+
+## Everything else
+
+Every Python function is reachable through `spc`, with the arguments of the
+[Python documentation](https://github.com/Reynold4k/spaclone/tree/main/docs); R results pass to it as their Python
+objects:
+
+```{r spc}
+grep("map|atlas|tree|flow", names(spc$pl), value = TRUE)
+py_object(report)$status
+```
+
+The [Python tutorials](https://github.com/Reynold4k/spaclone/tree/main/docs/tutorials) cover each analysis in depth.

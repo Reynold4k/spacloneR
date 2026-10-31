@@ -1,0 +1,50 @@
+Package: spaclone
+Type: Package
+Title: R Interface to 'spaclone' for Spatial Immune Receptor Analysis
+Version: 0.1.0
+Authors@R: 
+    person("Chen", "Satoshi", , "103236530+Reynold4k@users.noreply.github.com",
+           role = c("aut", "cre", "cph"))
+Description: An interface to the 'Python' package 'spaclone'
+    <https://github.com/Reynold4k/spaclone> for spatial B-cell and T-cell
+    receptor (BCR and TCR) data analysed together with the spatial
+    transcriptome. It reads the files of the main spatial platforms,
+    'Seurat' and 'SpatialExperiment' objects and AIRR rearrangement tables,
+    tests whether receptor positions can be trusted against random
+    placement, finds class-switch recombination and somatic hypermutation
+    hotspots and the regions where they overlap, places lineage trees on the
+    tissue, and returns the results as data frames. Every analysis runs in
+    'spaclone' through 'reticulate', so results equal those of the 'Python'
+    package.
+License: MIT + file LICENSE
+URL: https://github.com/Reynold4k/spacloneR,
+    https://github.com/Reynold4k/spaclone
+BugReports: https://github.com/Reynold4k/spacloneR/issues
+Depends: 
+    R (>= 4.1.0)
+Imports: 
+    grDevices,
+    grid,
+    Matrix,
+    methods,
+    reticulate (>= 1.45.0),
+    stats,
+    utils
+Suggests: 
+    knitr,
+    png,
+    rmarkdown,
+    S4Vectors,
+    Seurat,
+    SeuratObject,
+    SpatialExperiment,
+    SummarizedExperiment,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+SystemRequirements: Python (>= 3.11) with the 'spaclone' package (>= 1.0.1),
+    installed by install_spaclone()
+Config/roxygen2/version: 8.1.1
