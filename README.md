@@ -44,8 +44,8 @@ plot_lineage_tree(trees)
 ```
 
 On the StereoIR mouse spleen (Stereo-seq bins with TRUST4 contigs) these lines find 12 CSR and 8 SHM hotspots and 3
-regions where they overlap, each labelled plasmablast / ASC by its transcriptome: the numbers of the Python package,
-table for table.
+regions where they overlap, each an area of antibody-secreting cells (ASC: plasmablasts and plasma cells) by its
+transcriptome: the numbers of the Python package, table for table.
 
 ## Seurat and SpatialExperiment
 

@@ -39,8 +39,8 @@ library(spaclone)
 ## A section to work on
 
 `spc` is the Python package. `spc$sim$synthetic_chip()` simulates a spleen-like section: a disc of tissue on a grid
-of 2 µm spots, with germinal centres, plasma-cell foci and a T zone, receptor molecules (BCR and TCR) and a small
-transcriptome, with the truth known for every record.
+of 2 µm spots, with germinal centres, foci of antibody-secreting cells (ASC: plasmablasts and plasma cells) and a T
+zone, receptor molecules (BCR and TCR) and a small transcriptome, with the truth known for every record.
 
 ```{r chip}
 sa <- spc$sim$synthetic_chip(rng = 0)
@@ -84,9 +84,9 @@ hot$messages
 
 The synthetic section carries isotypes but no V alignments, so there is no SHM map, and no CSR hotspot passes the
 family-wise threshold: the result says so instead of drawing regions. On real data (for example the Stereo-seq spleen
-of the Python tutorial) the same call finds the CSR and SHM hotspots, their overlap regions and the plasmablast / ASC
-identity of each region; `plot_hotspot_atlas(hot)` then draws the flagship figure. `plot_csr_map()` shows where each
-isotype sits along the IgH locus and which switches clones show:
+of the Python tutorial) the same call finds the CSR and SHM hotspots, their overlap regions and the transcriptome
+identity of each region (on that spleen, ASC areas); `plot_hotspot_atlas(hot)` then draws the flagship figure.
+`plot_csr_map()` shows where each isotype sits along the IgH locus and which switches clones show:
 
 ```{r csr-map}
 plot_csr_map(hot)
