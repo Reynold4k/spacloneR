@@ -112,4 +112,4 @@ packages you use through it ([docs/citing.md](https://github.com/Reynold4k/spacl
 
 ## Licence
 
-MIT, see [LICENSE.md](LICENSE.md). Credits: Chen Satoshi (@Reynold4k) and Claude Opus 5.5 (Anthropic).
+MIT, see [LICENSE.md](LICENSE.md). Credits: Chen Zhu (@Reynold4k) and Claude Opus 5.5 (Anthropic).
