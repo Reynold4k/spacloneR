@@ -88,8 +88,8 @@ arguments as integers.
 ```r
 sa <- spc$sim$synthetic_chip(rng = 0)          # a synthetic section with known truth
 spc$io$sniff("airr_rearrangement.tsv")         # what a file is, and what must still be given
-sr <- spc$pp$preprocess_short_read(sa, adaptive = TRUE)          # short-read adaptive cleaning (v1.4.0)
-lr <- spc$pp$preprocess_long_read(raw_lr, technology = "r2c2")   # long-read adaptive denoising (v1.4.0)
+sr <- spc$pp$preprocess_short_read(sa, adaptive = TRUE)          # short-read adaptive cleaning (v1.5.0)
+lr <- spc$pp$preprocess_long_read(raw_lr, technology = "r2c2")   # long-read adaptive denoising (v1.5.0)
 spc$ext$backends$available_backends()                            # pass-through IgBLAST / SIRUP / LongAIRR / TRUST4
 ```
 spc$pl$lineage_gallery(trees, "lineages")      # one figure per lineage tree, and an index table
