@@ -1,7 +1,7 @@
 test_that("pip requirements are built from extras and versions", {
   spec <- spaclone:::.pip_spec
-  expect_equal(spec(), "spaclone>=1.0.1")
-  expect_equal(spec(c("full", "threadfin")), "spaclone[full,threadfin]>=1.0.1")
+  expect_equal(spec(), "spaclone>=1.4.0")
+  expect_equal(spec(c("full", "threadfin")), "spaclone[full,threadfin]>=1.4.0")
   expect_equal(spec("scicsr", "1.0.1"), "spaclone[scicsr]==1.0.1")
   expect_equal(spec(NULL, NULL), "spaclone")
   expect_equal(spec(NULL, ">= 1.0.1, < 2"), "spaclone>=1.0.1,<2")
