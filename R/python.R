@@ -9,7 +9,7 @@
 #'   `"virtualenv"` or `"conda"`.
 #' @param extras Optional extras of the Python package, e.g. `"full"` (every integrated package), `"scicsr"`
 #'   (CellRank and deeptime backends of the sciCSR functions), `"threadfin"`, `"scverse"`.
-#' @param version Version requirement of spaclone, e.g. `">=1.4.0"` or `"1.4.0"` (exactly this version); `NULL`
+#' @param version Version requirement of spaclone, e.g. `">=1.5.0"` or `"1.5.0"` (exactly this version); `NULL`
 #'   installs the latest release.
 #' @param python_version Python version for a new environment: a constraint for virtual environments (default
 #'   `">=3.11"`), a version for conda (default `"3.12"`).
@@ -24,7 +24,7 @@
 #' }
 #' @export
 install_spaclone <- function(envname = "r-spaclone", method = c("auto", "virtualenv", "conda"), extras = NULL,
-                             version = ">=1.4.0", python_version = NULL, ...) {
+                             version = ">=1.5.0", python_version = NULL, ...) {
   method <- match.arg(method)
   spec <- .pip_spec(extras, version)
   if (method == "auto") method <- .install_method(envname, python_version)
@@ -71,7 +71,7 @@ spaclone_available <- function() {
   isTRUE(tryCatch(.require_spaclone(), error = function(e) FALSE))
 }
 
-.pip_spec <- function(extras = NULL, version = ">=1.4.0") {
+.pip_spec <- function(extras = NULL, version = ">=1.5.0") {
   if (!is.null(extras)) {
     extras <- as.character(extras)
     if (anyNA(extras) || !all(grepl("^[A-Za-z0-9_.-]+$", extras))) {

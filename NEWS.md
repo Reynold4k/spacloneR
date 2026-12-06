@@ -1,7 +1,7 @@
 # spaclone 0.2.0
 
-* Updated default `install_spaclone()` requirement to Python `spaclone >= 1.4.0`.
-* Documented access to the new `spaclone 1.4.0` short-read and long-read adaptive preprocessing engine
+* Updated default `install_spaclone()` requirement to Python `spaclone >= 1.5.0`.
+* Documented access to the new `spaclone 1.5.0` short-read and long-read adaptive preprocessing engine
   (`spc$pp$preprocess_short_read()`, `spc$pp$preprocess_long_read()`, `spc$pp$estimate_noise()`) and transparent
   external upstream backends (`spc$ext$backends`).
 

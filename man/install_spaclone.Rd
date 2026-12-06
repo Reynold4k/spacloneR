@@ -8,7 +8,7 @@ install_spaclone(
   envname = "r-spaclone",
   method = c("auto", "virtualenv", "conda"),
   extras = NULL,
-  version = ">=1.4.0",
+  version = ">=1.5.0",
   python_version = NULL,
   ...
 )
@@ -23,7 +23,7 @@ install_spaclone(
 \item{extras}{Optional extras of the Python package, e.g. \code{"full"} (every integrated package), \code{"scicsr"}
 (CellRank and deeptime backends of the sciCSR functions), \code{"threadfin"}, \code{"scverse"}.}
 
-\item{version}{Version requirement of spaclone, e.g. \code{">=1.4.0"} or \code{"1.4.0"} (exactly this version); \code{NULL}
+\item{version}{Version requirement of spaclone, e.g. \code{">=1.5.0"} or \code{"1.5.0"} (exactly this version); \code{NULL}
 installs the latest release.}
 
 \item{python_version}{Python version for a new environment: a constraint for virtual environments (default
